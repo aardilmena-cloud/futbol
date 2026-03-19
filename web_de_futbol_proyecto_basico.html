@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fútbol Total - Noticias y Resultados</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#0b3d0b;color:white}
+header{background:#111;padding:20px;text-align:center}
+header h1{font-size:2.5em}
+nav{display:flex;justify-content:center;gap:20px;background:#1f7a1f;padding:10px}
+nav a{color:white;text-decoration:none;font-weight:600}
+.container{max-width:1100px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{background:#1f7a1f;padding:15px;border-radius:15px;transition:.3s}
+.card:hover{transform:scale(1.05)}
+.live{background:#111;padding:20px;border-radius:15px;text-align:center;margin-bottom:20px}
+.score{font-size:2em;margin:10px}
+.news img{width:100%;border-radius:10px}
+footer{background:#111;text-align:center;padding:15px;margin-top:20px}
+.ad{background:#222;padding:20px;text-align:center;margin:20px 0}
+.error{color:#ffaaaa;text-align:center;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚽ Fútbol Total</h1>
+<p>Noticias automáticas, resultados y análisis</p>
+</header>
+
+<nav>
+<a href="#">Inicio</a>
+<a href="#">Noticias</a>
+<a href="#">Resultados</a>
+<a href="#">Equipos</a>
+</nav>
+
+<div class="container">
+
+<div class="live">
+<h2>🔴 Partido en vivo</h2>
+<div class="score" id="score">2 - 1</div>
+<button onclick="updateScore()">Actualizar</button>
+</div>
+
+<div class="ad">
+<!-- PEGA AQUÍ TU CÓDIGO DE GOOGLE ADSENSE -->
+<p>Publicidad</p>
+</div>
+
+<h2>📰 Noticias de fútbol</h2>
+<div class="grid" id="news"></div>
+<div id="error" class="error"></div>
+
+<h2>📅 Próximos partidos</h2>
+<div class="grid">
+<div class="card">Real Madrid vs Barcelona</div>
+<div class="card">Atlético vs Sevilla</div>
+<div class="card">Valencia vs Villarreal</div>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 Fútbol Total</p>
+</footer>
+
+<script>
+
+// MARCADOR ALEATORIO
+function updateScore(){
+  let t1 = Math.floor(Math.random()*5);
+  let t2 = Math.floor(Math.random()*5);
+  document.getElementById('score').innerText = t1 + ' - ' + t2;
+}
+
+// API KEY OPCIONAL
+// Si no tienes API Key, se mostrarán noticias de ejemplo en lugar de usar la API
+let apiKey = ''; // Sustituye con tu API Key de NewsAPI si la tienes
+
+// NOTICIAS AUTOMÁTICAS
+async function loadNews(){
+  const newsContainer = document.getElementById('news');
+  const errorContainer = document.getElementById('error');
+  newsContainer.innerHTML = '';
+  errorContainer.innerText = '';
+
+  // Si no hay API Key, usamos noticias de ejemplo
+  if(!apiKey){
+    const exampleNews = [
+      {title:'El clásico termina 2-1', description:'Un emocionante partido entre Real Madrid y Barcelona.', url:'#', urlToImage:'https://via.placeholder.com/300'},
+      {title:'Jugador joven destaca en la liga', description:'Un talento emergente sorprende con goles decisivos.', url:'#', urlToImage:'https://via.placeholder.com/300'},
+      {title:'Sevilla gana al Atlético', description:'Resultados importantes de la jornada.', url:'#', urlToImage:'https://via.placeholder.com/300'}
+    ];
+    exampleNews.forEach(article=>{
+      const div = document.createElement('div');
+      div.className = 'card news';
+      div.innerHTML = `
+        <img src="${article.urlToImage}">
+        <h3>${article.title}</h3>
+        <p>${article.description}</p>
+        <a href="${article.url}" target="_blank">Leer más</a>
+      `;
+      newsContainer.appendChild(div);
+    });
+    return;
+  }
+
+  // Si hay API Key, usamos la API de NewsAPI
+  try{
+    let url = `https://newsapi.org/v2/everything?q=football&language=es&sortBy=publishedAt&apiKey=${apiKey}`;
+    let res = await fetch(url);
+    if(!res.ok) throw new Error('Error en la API');
+    let data = await res.json();
+
+    (data.articles || []).slice(0,6).forEach(article => {
+      const div = document.createElement('div');
+      div.className = 'card news';
+      div.innerHTML = `
+        <img src="${article.urlToImage || 'https://via.placeholder.com/300'}">
+        <h3>${article.title || 'Sin título'}</h3>
+        <p>${article.description || 'Sin descripción disponible'}</p>
+        <a href="${article.url}" target="_blank">Leer más</a>
+      `;
+      newsContainer.appendChild(div);
+    });
+
+  }catch(e){
+    errorContainer.innerText = '⚠️ Error cargando noticias desde la API';
+    console.error(e);
+  }
+}
+
+// TESTS
+function testApp(){
+  console.assert(typeof updateScore === 'function', 'updateScore no existe');
+  console.assert(typeof loadNews === 'function', 'loadNews no existe');
+  console.assert(typeof apiKey === 'string', 'apiKey debe ser string');
+  console.assert(document.getElementById('score') !== null, 'Elemento score no existe');
+  console.assert(document.getElementById('news') !== null, 'Elemento news no existe');
+  console.log('✅ Tests completados');
+}
+
+loadNews();
+testApp();
+
+</script>
+
+</body>
+</html>
